@@ -22,10 +22,11 @@ const dotGridStyle: CSSProperties = {
   backgroundImage:
     "radial-gradient(circle, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px)",
   backgroundSize: "20px 20px",
-  // Viewport-anchored, else the origin rides the canvas's left edge and the
-  // dots slide as the sidebar opens.
-  backgroundAttachment: "fixed",
 };
+
+const DOT_GAP = 20;
+/** Below this on-screen gap the grid thins out (every other dot), like a design tool. */
+const DOT_GAP_MIN = 10;
 
 /** A pan counts as a click (deselect) only if the pointer barely moved. */
 const CLICK_SLOP = 4;
@@ -98,6 +99,7 @@ export function EditorCanvas({
 }: EditorCanvasProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const view = useRef<View>({ x: 0, y: TOP_INSET, zoom: ZOOM_DEFAULT });
   /** The paper's untransformed size, so clamping never forces a layout. */
   const paperSize = useRef({ width: 0, height: 0 });
@@ -121,6 +123,14 @@ export function EditorCanvas({
     if (!paper) return;
     const { x, y, zoom } = view.current;
     paper.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${zoom})`;
+    // The grid moves with the paper, so a pan reads as dragging the whole canvas.
+    const grid = gridRef.current;
+    if (grid) {
+      let gap = DOT_GAP * zoom;
+      while (gap < DOT_GAP_MIN) gap *= 2;
+      grid.style.backgroundSize = `${gap}px ${gap}px`;
+      grid.style.backgroundPosition = `${x}px ${y}px`;
+    }
     // Promoted only while the gesture runs. A composited layer is scaled as a
     // bitmap, so text blurs at any scale it was not rasterised at; dropping the
     // hint once the fingers stop makes the browser redraw it sharp.
@@ -302,6 +312,7 @@ export function EditorCanvas({
   return (
     <main className="relative min-h-0 min-w-0 flex-1 bg-muted/40 print:bg-white">
       <div
+        ref={gridRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 print:hidden"
         style={dotGridStyle}
