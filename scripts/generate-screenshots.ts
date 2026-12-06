@@ -1,5 +1,5 @@
 /**
- * Generates landing-page screenshots (public/templates/<id>.webp and public/builder.webp),
+ * Generates landing-page template screenshots (public/templates/<id>.webp),
  * reusing the /resume-pdf render path.
  * Usage: pnpm dev && pnpm screenshots
  */
@@ -226,28 +226,6 @@ async function captureTemplates(browser: Browser) {
   }
 }
 
-async function captureBuilder(browser: Browser) {
-  const page = await browser.newPage();
-  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
-  await page.goto(new URL("/editor", BASE_URL).toString(), {
-    waitUntil: "networkidle0",
-    timeout: TIMEOUT,
-  });
-  await page
-    .waitForSelector(".resume-document", { timeout: TIMEOUT })
-    .catch(() => undefined);
-  await new Promise((resolve) => setTimeout(resolve, 1_500));
-
-  const out = path.join(PUBLIC_DIR, "builder.webp");
-  await page.screenshot({
-    path: out as `${string}.webp`,
-    type: "webp",
-    quality: 92,
-  });
-  console.log(`✓ builder   ${"editor".padEnd(16)} → public/builder.webp`);
-  await page.close();
-}
-
 async function assertServerUp() {
   try {
     const res = await fetch(BASE_URL, { signal: AbortSignal.timeout(5_000) });
@@ -267,8 +245,6 @@ async function main() {
   const browser = await puppeteer.launch({ headless: true });
   try {
     await captureTemplates(browser);
-    // A targeted re-shoot means "these templates changed", not "the editor did".
-    if (!process.env.SCREENSHOT_ONLY) await captureBuilder(browser);
   } finally {
     await browser.close();
   }

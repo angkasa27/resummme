@@ -16,7 +16,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { brand } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion-tokens";
-import { BuilderFrame } from "./builder-showcase";
+import { EditorScene } from "./editor-scene";
+import styles from "./hero.module.css";
 import { KineticText } from "./kinetic-text";
 import { PageBackdrop } from "./page-backdrop";
 // Shared landing entrance vocabulary — single source of timing/easing.
@@ -33,13 +34,6 @@ export function Hero() {
     offset: ["start start", "end start"],
   });
 
-  // Scroll-linked (desktop-only): frame tilts back + scales down, flattening in.
-  const rotateX = useTransform(scrollYProgress, [0, 0.65], [12, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.65], [0.85, 1]);
-  // The frame rises up (faster than scroll) over the copy.
-  const frameY = useTransform(scrollYProgress, [0, 1], ["15%", "-12%"]);
-  const contentFrameY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-
   // Entrances run everywhere (except reduced-motion); parallax/tilt only on
   // desktop, where it's smooth and not jank-prone.
   const entrance = !reduce;
@@ -52,11 +46,10 @@ export function Hero() {
         <HeroBackdrop scrollYProgress={scrollYProgress} animated={parallax} />
 
         <motion.div
-          className="flex flex-col items-center gap-6"
           variants={entrance ? container : undefined}
           initial={entrance ? "hidden" : false}
           animate={entrance ? "show" : undefined}
-          style={parallax ? { y: contentFrameY } : undefined}
+          className={cn("flex flex-col items-center gap-6", styles.copy)}
         >
           <motion.a
             href={brand.github}
@@ -124,10 +117,7 @@ export function Hero() {
       </div>
 
       {/* Builder frame — rises up to cover the copy */}
-      <motion.div
-        style={parallax ? { y: frameY } : undefined}
-        className="relative z-20 px-6 pt-6 md:pt-0"
-      >
+      <div className="relative z-20 px-6 pt-10 md:pt-16">
         <motion.div
           initial={
             entrance
@@ -139,7 +129,15 @@ export function Hero() {
               : false
           }
           animate={
-            entrance ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined
+            entrance
+              ? {
+                  opacity: 1,
+                  y: 0,
+                  filter: "blur(0px)",
+                  // A leftover blur(0px) still flattens the 3D tilt and repaints the scene.
+                  transitionEnd: { filter: "none" },
+                }
+              : undefined
           }
           transition={{
             duration: motionTokens.duration.deliberate,
@@ -157,17 +155,11 @@ export function Hero() {
                 "radial-gradient(60% 60% at 50% 40%, rgba(139, 92, 246, 0.32), transparent 70%)",
             }}
           />
-          <motion.div
-            style={
-              parallax
-                ? { rotateX, scale, transformOrigin: "center top" }
-                : undefined
-            }
-          >
-            <BuilderFrame />
-          </motion.div>
+          <div data-tilt className={styles.tilt}>
+            <EditorScene play={!reduce} />
+          </div>
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }
