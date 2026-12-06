@@ -128,7 +128,7 @@ export function Hero() {
       </div>
 
       {/* Builder frame — rises up to cover the copy */}
-      <div className="relative z-20 px-6 pt-6 md:pt-0">
+      <div className="relative z-20 px-6 pt-10 md:pt-16">
         <motion.div
           initial={
             entrance
