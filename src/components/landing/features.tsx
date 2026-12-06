@@ -1,37 +1,22 @@
 "use client";
 
-import {
-  useRef,
-  type ForwardRefExoticComponent,
-  type HTMLAttributes,
-  type RefAttributes,
-} from "react";
-import { useReducedMotion } from "motion/react";
+import type { ComponentType } from "react";
 
-import { FileCheckIcon } from "@/components/ui/file-check";
-import { FingerprintIcon } from "@/components/ui/fingerprint";
-import { GalleryThumbnailsIcon } from "@/components/ui/gallery-thumbnails";
-import { MonitorCheckIcon } from "@/components/ui/monitor-check";
-import { PenToolIcon } from "@/components/ui/pen-tool";
-import { SparklesIcon } from "@/components/ui/sparkles";
+import {
+  FileCheckIcon,
+  FingerprintIcon,
+  GalleryThumbnailsIcon,
+  MonitorCheckIcon,
+  PenToolIcon,
+  SparklesIcon,
+} from "./feature-icons";
 import { pdfLayoutIds } from "@/features/resume-editor/domain/presentation/pdf-presentation";
 import { resumeTemplatePresets } from "@/features/resume-editor/domain/presentation/template-presets";
 
 import { Reveal, RevealItem, RevealStagger } from "./reveal";
 
-type AnimatedIconHandle = {
-  startAnimation: () => void;
-  stopAnimation: () => void;
-};
-
-type AnimatedIcon = ForwardRefExoticComponent<
-  HTMLAttributes<HTMLDivElement> & {
-    size?: number;
-  } & RefAttributes<AnimatedIconHandle>
->;
-
 type Feature = {
-  Icon: AnimatedIcon;
+  Icon: ComponentType;
   title: string;
   description: string;
 };
@@ -101,20 +86,11 @@ export function Features() {
 }
 
 function FeatureCard({ feature }: { feature: Feature }) {
-  const iconRef = useRef<AnimatedIconHandle>(null);
-  const reduce = useReducedMotion();
   const { Icon } = feature;
 
   return (
-    // Motion owns `transform` (blur-up entrance + hover lift), so the card must
-    // never CSS-transition it — that fight caused a post-entrance drift.
     <RevealItem
-      onMouseEnter={
-        reduce ? undefined : () => iconRef.current?.startAnimation()
-      }
-      onMouseLeave={reduce ? undefined : () => iconRef.current?.stopAnimation()}
-      whileHover={reduce ? undefined : { y: -4, boxShadow: "var(--shadow-lg)" }}
-      className="group rounded-2xl relative h-full overflow-hidden p-6 bg-background border"
+      className="group rounded-2xl relative h-full overflow-hidden p-6 bg-background border transition-[translate,box-shadow] duration-300 hover:shadow-lg motion-safe:hover:-translate-y-1"
     >
       <div className="">
         <div
@@ -126,7 +102,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
           }}
         />
         <span className="relative inline-flex size-10 items-center justify-center rounded-xl bg-linear-to-r from-violet-500 to-indigo-600 text-white shadow-sm ring-1 ring-violet-500/20 transition-transform duration-300 group-hover:scale-105">
-          <Icon ref={iconRef} size={20} />
+          <Icon />
         </span>
         <h3 className="relative mt-4 font-semibold">{feature.title}</h3>
         <p className="relative mt-2 text-sm text-muted-foreground">

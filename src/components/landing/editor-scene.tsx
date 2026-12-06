@@ -113,14 +113,14 @@ function Toolbar({ count, aiScene }: { count?: string; aiScene?: string }) {
  * The hero's looping editor demo: plain HTML/CSS shaped like the real editor,
  * played by `playEditorScene`. Decorative, so it is one labelled image to AT.
  */
-export function EditorScene({ play }: { play: boolean }) {
+export function EditorScene() {
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || !play) return;
+    if (!stage || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     return playEditorScene(stage, s, { haze: haze.style, peach: peach.style });
-  }, [play]);
+  }, []);
 
   const vars = {
     "--resume-accent": haze.style.accent,

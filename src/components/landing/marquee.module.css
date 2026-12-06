@@ -1,0 +1,21 @@
+/* One copy's width per loop: the track holds two equal copies, so -50% lands
+   exactly where it started. --duration is that width over the speed. */
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    animation: marquee var(--duration, 60s) linear infinite;
+  }
+
+  .reverse {
+    animation-direction: reverse;
+  }
+
+  .pausable:hover .track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee {
+  to {
+    translate: -50% 0;
+  }
+}

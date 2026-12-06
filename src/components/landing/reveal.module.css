@@ -1,0 +1,28 @@
+/* Blur-up entrance: rises 24px and clears a 10px blur, once. It plays when
+   [data-shown] lands on a .reveal, or on the .stagger around an .item (cascaded
+   by --i). Fill is `backwards` only, so nothing, filter included, stays on the
+   element afterwards — a leftover blur(0px) makes the browser repaint it alone. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal:not([data-shown]),
+  .stagger:not([data-shown]) .item {
+    opacity: 0;
+  }
+
+  .reveal[data-shown],
+  .stagger[data-shown] .item {
+    animation: blur-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .stagger[data-shown] .item {
+    animation-delay: calc(0.05s + var(--i, 0) * 0.08s);
+  }
+}
+
+@keyframes blur-up {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    filter: blur(10px);
+  }
+}

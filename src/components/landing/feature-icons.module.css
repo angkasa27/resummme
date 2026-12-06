@@ -1,0 +1,89 @@
+/* Hover animations for the feature card icons, played while the card (.group)
+   is hovered. Drawn strokes use pathLength="1", so a dash of 1 is the whole path. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.group):hover .pen {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: pen-wobble 1s;
+  }
+  :global(.group):hover .pen .nib {
+    animation: draw 0.8s;
+  }
+
+  :global(.group):hover .check {
+    animation: draw 0.4s ease-in-out;
+  }
+
+  :global(.group):hover .dot {
+    animation: appear 0.2s backwards;
+    animation-delay: calc(var(--i) * 0.15s);
+  }
+
+  :global(.group):hover .sparkle {
+    animation: sparkle 1s forwards;
+  }
+  :global(.group):hover .star {
+    animation: blink 1s 1s;
+  }
+
+  :global(.group):hover .ridge {
+    animation: draw 2s;
+  }
+}
+
+.check,
+.nib,
+.ridge {
+  stroke-dasharray: 1;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pen-wobble {
+  20% {
+    transform: translateY(2px);
+  }
+  40% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-3deg) translateY(-1px);
+  }
+  80% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes sparkle {
+  33% {
+    transform: translateY(-1px);
+  }
+  to {
+    fill: currentColor;
+  }
+}
+
+@keyframes blink {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  15%,
+  100% {
+    opacity: 1;
+  }
+}
