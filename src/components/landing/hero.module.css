@@ -1,9 +1,18 @@
 /* Scroll-linked tilt on the compositor's scroll timeline, so it moves in step with
    the page instead of a frame behind it. The frame leans back on load and is flat
    once fully on screen (40vh of scroll); the copy drifts and fades beneath it.
-   Without scroll timelines (Firefox) both stay at rest. */
+   The backdrop drifts 0→40% as the hero scrolls out. Without scroll timelines
+   (Firefox) all three stay at rest. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .hero {
+      view-timeline: --hero block;
+    }
+    .backdrop {
+      animation: backdrop linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
     .tilt,
     .copy {
       animation-timeline: scroll(root);
@@ -32,5 +41,26 @@
   to {
     translate: 0 40%;
     opacity: 0.15;
+  }
+}
+
+@keyframes backdrop {
+  to {
+    translate: 0 40%;
+  }
+}
+
+/* The frame rises 48px out of a 16px blur after the copy has landed. */
+@media (prefers-reduced-motion: no-preference) {
+  .frameIn {
+    animation: frame-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.85s backwards;
+  }
+}
+
+@keyframes frame-in {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+    filter: blur(16px);
   }
 }

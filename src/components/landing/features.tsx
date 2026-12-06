@@ -106,15 +106,12 @@ function FeatureCard({ feature }: { feature: Feature }) {
   const { Icon } = feature;
 
   return (
-    // Motion owns `transform` (blur-up entrance + hover lift), so the card must
-    // never CSS-transition it — that fight caused a post-entrance drift.
     <RevealItem
       onMouseEnter={
         reduce ? undefined : () => iconRef.current?.startAnimation()
       }
       onMouseLeave={reduce ? undefined : () => iconRef.current?.stopAnimation()}
-      whileHover={reduce ? undefined : { y: -4, boxShadow: "var(--shadow-lg)" }}
-      className="group rounded-2xl relative h-full overflow-hidden p-6 bg-background border"
+      className="group rounded-2xl relative h-full overflow-hidden p-6 bg-background border transition-[translate,box-shadow] duration-300 hover:shadow-lg motion-safe:hover:-translate-y-1"
     >
       <div className="">
         <div

@@ -1,94 +1,63 @@
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-  type HTMLMotionProps,
-  type Variants,
-} from "motion/react";
+import { useEffect, useRef, type ComponentProps } from "react";
 
-import { motionTokens } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
+import s from "./reveal.module.css";
 
-/** Blur radius for the landing blur-up entrances — landing-only (the token set
- *  covers transform/opacity, not filter blur). */
-const BLUR = 10;
+/** Class names for an entrance that plays on load rather than on scroll-in:
+ *  put `stagger` and `data-shown` on the parent, `item` and `--i` on each child. */
+export const revealClasses = { stagger: s.stagger, item: s.item };
 
-/** Creative entrance: rises and clears from a blur (not a plain fade). */
-export const blurUp: Variants = {
-  hidden: { opacity: 0, y: motionTokens.distance.lg, filter: `blur(${BLUR}px)` },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: {
-      duration: motionTokens.duration.slow,
-      ease: motionTokens.easing.expo,
-    },
-  },
-};
+/** Marks the element shown the first time it scrolls into view, numbering any
+ *  `.item` inside it so the CSS can cascade them. */
+function useReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.querySelectorAll<HTMLElement>(`.${s.item}`).forEach((item, i) =>
+          item.style.setProperty("--i", String(i)),
+        );
+        el.dataset.shown = "";
+        io.disconnect();
+      },
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
 
-/** Parent that cascades its <RevealItem> children in DOM order on scroll-in. */
-export const staggerContainer: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
-};
-
-/** Single element that reveals once when scrolled into view. */
+/** Single element that reveals once when scrolled into view. `delay` is in seconds. */
 export function Reveal({
   delay = 0,
-  children,
+  className,
+  style,
   ...rest
-}: HTMLMotionProps<"div"> & { delay?: number }) {
-  const reduce = useReducedMotion();
+}: ComponentProps<"div"> & { delay?: number }) {
+  const ref = useReveal();
   return (
-    <motion.div
-      initial={
-        reduce
-          ? false
-          : {
-              opacity: 0,
-              y: motionTokens.distance.lg,
-              filter: `blur(${BLUR}px)`,
-            }
-      }
-      whileInView={
-        reduce ? undefined : { opacity: 1, y: 0, filter: "blur(0px)" }
-      }
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{
-        duration: motionTokens.duration.slow,
-        delay,
-        ease: motionTokens.easing.expo,
-      }}
+    <div
+      ref={ref}
+      className={cn(s.reveal, className)}
+      style={{ "--delay": `${delay}s`, ...style } as React.CSSProperties}
       {...rest}
-    >
-      {children}
-    </motion.div>
+    />
   );
 }
 
 /** Container that triggers a staggered cascade of its <RevealItem> children. */
-export function RevealStagger({ children, ...rest }: HTMLMotionProps<"div">) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      variants={reduce ? undefined : staggerContainer}
-      initial={reduce ? false : "hidden"}
-      whileInView={reduce ? undefined : "show"}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      {...rest}
-    >
-      {children}
-    </motion.div>
-  );
+export function RevealStagger({ className, ...rest }: ComponentProps<"div">) {
+  const ref = useReveal();
+  return <div ref={ref} className={cn(s.stagger, className)} {...rest} />;
 }
 
-/** Child of <RevealStagger>; uses the shared blur-up variant. */
-export function RevealItem({ children, ...rest }: HTMLMotionProps<"div">) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div variants={reduce ? undefined : blurUp} {...rest}>
-      {children}
-    </motion.div>
-  );
+/** Child of <RevealStagger>. */
+export function RevealItem({ className, ...rest }: ComponentProps<"div">) {
+  return <div className={cn(s.item, className)} {...rest} />;
 }

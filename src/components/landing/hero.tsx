@@ -1,62 +1,46 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import {
-  motion,
-  MotionValue,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { brand } from "@/lib/brand";
 import { cn } from "@/lib/utils";
-import { motionTokens } from "@/lib/motion-tokens";
 import { EditorScene } from "./editor-scene";
 import styles from "./hero.module.css";
 import { KineticText } from "./kinetic-text";
 import { PageBackdrop } from "./page-backdrop";
-// Shared landing entrance vocabulary — single source of timing/easing.
-import { blurUp as item, staggerContainer as container } from "./reveal";
+import { revealClasses } from "./reveal";
 
+/** Cascade index for the copy's blur-up entrance, which plays on load. */
+const order = (i: number) =>
+  ({ "--i": i }) as React.CSSProperties;
 
 export function Hero() {
-  const reduce = useReducedMotion();
-  const isMobile = useIsMobile();
-  const ref = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-
-  // Entrances run everywhere (except reduced-motion); parallax/tilt only on
-  // desktop, where it's smooth and not jank-prone.
-  const entrance = !reduce;
-  const parallax = !reduce && !isMobile;
-  const itemVariants = entrance ? item : undefined;
-
   return (
-    <section ref={ref} className="relative">
+    <section className={cn("relative", styles.hero)}>
       <div className="relative z-10 flex flex-col items-center gap-6 px-6 pt-24 text-center sm:pt-32 md:pt-48">
-        <HeroBackdrop scrollYProgress={scrollYProgress} animated={parallax} />
-
-        <motion.div
-          variants={entrance ? container : undefined}
-          initial={entrance ? "hidden" : false}
-          animate={entrance ? "show" : undefined}
-          className={cn("flex flex-col items-center gap-6", styles.copy)}
+        <div
+          aria-hidden
+          className={cn("pointer-events-none absolute inset-0 -z-10", styles.backdrop)}
         >
-          <motion.a
+          <PageBackdrop />
+        </div>
+
+        <div
+          data-shown
+          className={cn(
+            "flex flex-col items-center gap-6",
+            revealClasses.stagger,
+            styles.copy,
+          )}
+        >
+          <a
             href={brand.github}
             target="_blank"
             rel="noopener noreferrer"
-            variants={itemVariants}
-            className="group inline-flex items-center gap-2 rounded-full border bg-background/70 py-1 pr-2 pl-3 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground"
+            style={order(0)}
+            className={cn(revealClasses.item, "group inline-flex items-center gap-2 rounded-full border bg-background/70 py-1 pr-2 pl-3 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground")}
           >
             <span className="relative flex size-1.5">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-violet-500 opacity-75" />
@@ -64,25 +48,25 @@ export function Hero() {
             </span>
             Free &amp; open source
             <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-          </motion.a>
+          </a>
 
-          <motion.div variants={itemVariants}>
+          <div className={revealClasses.item} style={order(1)}>
             <KineticText
               text={brand.name}
               className="px-4 text-5xl tracking-tight md:text-7xl"
             />
-          </motion.div>
+          </div>
 
-          <motion.p
-            variants={itemVariants}
-            className="max-w-md text-balance text-muted-foreground"
+          <p
+            style={order(2)}
+            className={cn(revealClasses.item, "max-w-md text-balance text-muted-foreground")}
           >
             {brand.description}
-          </motion.p>
+          </p>
 
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-wrap items-center justify-center gap-3"
+          <div
+            style={order(3)}
+            className={cn(revealClasses.item, "flex flex-wrap items-center justify-center gap-3")}
           >
             <a
               href={brand.github}
@@ -105,46 +89,21 @@ export function Hero() {
             >
               Open Editor
             </Link>
-          </motion.div>
+          </div>
 
-          <motion.p
-            variants={itemVariants}
-            className="text-xs text-muted-foreground"
+          <p
+            style={order(4)}
+            className={cn(revealClasses.item, "text-xs text-muted-foreground")}
           >
             No sign-up. No paywall. Your data never leaves your browser.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
       </div>
 
       {/* Builder frame — rises up to cover the copy */}
       <div className="relative z-20 px-6 pt-10 md:pt-16">
-        <motion.div
-          initial={
-            entrance
-              ? {
-                  opacity: 0,
-                  y: motionTokens.distance.xl,
-                  filter: "blur(16px)",
-                }
-              : false
-          }
-          animate={
-            entrance
-              ? {
-                  opacity: 1,
-                  y: 0,
-                  filter: "blur(0px)",
-                  // A leftover blur(0px) still flattens the 3D tilt and repaints the scene.
-                  transitionEnd: { filter: "none" },
-                }
-              : undefined
-          }
-          transition={{
-            duration: motionTokens.duration.deliberate,
-            delay: 0.85,
-            ease: motionTokens.easing.expo,
-          }}
-          className="relative mx-auto max-w-6xl perspective-distant"
+        <div
+          className={cn("relative mx-auto max-w-6xl perspective-distant", styles.frameIn)}
         >
           {/* ambient glow behind the frame */}
           <div
@@ -156,33 +115,11 @@ export function Hero() {
             }}
           />
           <div data-tilt className={styles.tilt}>
-            <EditorScene play={!reduce} />
+            <EditorScene />
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
-  );
-}
-
-/** Decorative grid + aurora mesh that fades out toward the bottom of the hero. */
-function HeroBackdrop({
-  scrollYProgress,
-  animated = true,
-}: {
-  scrollYProgress: MotionValue<number>;
-  animated?: boolean;
-}) {
-  // Tamed parallax: the backdrop drifts only slightly behind the scroll.
-  const yPosition = useTransform(scrollYProgress, [0, 1], ["0%", "40%"]);
-
-  return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10"
-      style={animated ? { y: yPosition } : undefined}
-    >
-      <PageBackdrop />
-    </motion.div>
   );
 }
 

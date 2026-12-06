@@ -1,55 +1,29 @@
 "use client";
 
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-} from "motion/react";
+import { useRef } from "react";
 
-import { useIsMobile } from "@/hooks/use-mobile";
-
+/** Wraps the landing page with a soft violet spotlight that follows a mouse
+ *  pointer. Desktop and full-motion only: the media query hides it elsewhere. */
 export function LandingBody({ children }: { children: React.ReactNode }) {
-  const reduce = useReducedMotion();
-  const isMobile = useIsMobile();
-  const parallax = !reduce && !isMobile;
-
-  const spotlightX = useMotionValue(-1);
-  const spotlightY = useMotionValue(-1);
+  const spotlightRef = useRef<HTMLDivElement>(null);
 
   return (
     <div
       className="relative"
-      onPointerMove={
-        parallax
-          ? (e) => {
-              if (e.pointerType !== "mouse") return;
-              const rect = e.currentTarget.getBoundingClientRect();
-              spotlightX.set(e.clientX - rect.left);
-              spotlightY.set(e.clientY - rect.top);
-            }
-          : undefined
-      }
+      onPointerMove={(e) => {
+        const spotlight = spotlightRef.current;
+        if (e.pointerType !== "mouse" || !spotlight) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        spotlight.style.setProperty("--x", `${e.clientX - rect.left}px`);
+        spotlight.style.setProperty("--y", `${e.clientY - rect.top}px`);
+      }}
     >
-      {parallax && <Spotlight x={spotlightX} y={spotlightY} />}
+      <div
+        ref={spotlightRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 hidden bg-[radial-gradient(420px_420px_at_var(--x,-1px)_var(--y,-1px),rgba(139,92,246,0.10),transparent_70%)] motion-safe:md:block"
+      />
       {children}
     </div>
-  );
-}
-
-function Spotlight({
-  x,
-  y,
-}: {
-  x: ReturnType<typeof useMotionValue<number>>;
-  y: ReturnType<typeof useMotionValue<number>>;
-}) {
-  const background = useMotionTemplate`radial-gradient(420px 420px at ${x}px ${y}px, rgba(139, 92, 246, 0.10), transparent 70%)`;
-  return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10"
-      style={{ background }}
-    />
   );
 }
