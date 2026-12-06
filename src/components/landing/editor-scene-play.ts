@@ -58,11 +58,10 @@ export function playEditorScene(
 
   let at = REST;
   function point(el: Element, dx = 0, dy = 0) {
-    const held = tilt?.style.transform;
-    if (tilt) tilt.style.transform = "none";
+    if (tilt) tilt.style.animation = "none";
     const r = el.getBoundingClientRect();
     const f = frame.getBoundingClientRect();
-    if (tilt) tilt.style.transform = held ?? "";
+    if (tilt) tilt.style.animation = "";
     const k = f.width / 1440;
     return {
       x: (r.left - f.left + r.width / 2) / k + dx,
